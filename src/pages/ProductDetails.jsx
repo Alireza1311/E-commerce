@@ -4,6 +4,8 @@ import { getProductById } from "../services/ProductService";
 import { IoStar } from "react-icons/io5";
 import { useCart } from "../context/CartContext";
 
+import { Link } from "react-router-dom";
+
 const ProductDetails = () => {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
@@ -23,6 +25,15 @@ const ProductDetails = () => {
       });
   }, [id]);
 
+  const handleAddToCart = (product) => {
+    const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+    if (!currentUser) {
+      navigate("/login");
+      return;
+    }
+    addToCart(product);
+  };
+
   if (loading) return <p className="text-center p-4">Loading...</p>;
   if (!product) return <p className="text-center p-4">Product not found.</p>;
 
@@ -31,7 +42,7 @@ const ProductDetails = () => {
       <div className="text-gray-800 dark:text-white flex items-center mb-6 w-full max-w-5xl">
         <p
           onClick={() => navigate(-1)}
-          className="cursor-pointer text-lg hover:text-indigo-600"
+          className="cursor-pointer text-lg text-indigo-600 hover:text-indigo-800"
         >
           Products
         </p>
@@ -68,10 +79,10 @@ const ProductDetails = () => {
           </div>
 
           <button
-            onClick={() => addToCart(product)}
+            onClick={() => handleAddToCart(product)}
             className="cursor-pointer mt-6 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-2xl font-semibold transition"
           >
-            Add to Cart
+            <Link to='/basket'>Add to Cart</Link>
           </button>
         </div>
       </div>

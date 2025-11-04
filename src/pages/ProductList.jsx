@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { getProduct } from "../services/ProductService";
 import { IoStar, IoFilter } from "react-icons/io5";
 import { useCart } from "../context/CartContext";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import FilterBar from "../components/FilterBar";
 
 const ProductList = () => {
@@ -10,6 +10,7 @@ const ProductList = () => {
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const { addToCart } = useCart();
+  const navigate = useNavigate();
 
   const [categories, setCategories] = useState([]);
   const [showFilters, setShowFilters] = useState(false);
@@ -29,6 +30,15 @@ const ProductList = () => {
       });
   }, []);
 
+  const handleAddToCart = (product) => {
+    const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+    if (!currentUser) {
+      navigate("/login");
+      return;
+    }
+    addToCart(product);
+  };
+
   if (loading) return <p className="text-center p-4">Loading...</p>;
 
   return (
@@ -43,7 +53,6 @@ const ProductList = () => {
         </button>
       </div>
 
-      {/* Filter */}
       {showFilters && (
         <FilterBar 
           products={products} 
@@ -52,7 +61,6 @@ const ProductList = () => {
         />
       )}
 
-      {/* Product Grid */}
       <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 mt-6">
         {filteredProducts.map((product) => (
           <div
@@ -75,7 +83,7 @@ const ProductList = () => {
               </div>
               <p className="text-indigo-600 font-bold mt-2 text-lg">${product.price}</p>
               <button
-                onClick={() => addToCart(product)}
+                onClick={() => handleAddToCart(product)}
                 className="mt-auto w-full cursor-pointer flex justify-center items-center px-4 py-2 bg-indigo-600 text-white rounded-lg shadow hover:bg-indigo-700 transition-colors duration-200"
               >
                 Add to Cart
